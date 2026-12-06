@@ -8,16 +8,13 @@ jobs:
         with: { ref: android-port, submodules: recursive, fetch-depth: 1 }
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: aarch64-linux-android }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
-      - uses: android-actions/setup-android@v3
-      - name: SDK + NDK
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+      - name: Build APK
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
           echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
-          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> $GITHUB_ENV
-      - run: cargo install cargo-ndk --locked
-      - run: chmod +x packaging/android/build_apk.sh
-      - run: PROFILE=release ./packaging/android/build_apk.sh
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK" >> $GITHUB_ENV
+          chmod +x packaging/android/build_apk.sh
+          PROFILE=release ./packaging/android/build_apk.sh
       - uses: actions/upload-artifact@v4
         with: { name: horizon-apk, path: target/android/*.apk }
